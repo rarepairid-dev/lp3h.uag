@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kalender P3H UAG 2027</title>
+<meta name="claude:search" content="Kalender interaktif kegiatan P3H UAG tahun 2027. Pilih bulan, saring jenis kegiatan, dan ketuk tanggal untuk melihat jam serta catatan libur. Tampilan kisi bulanan berwarna.">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#14281f;--muted:#5d7067;--line:#dbe4df;--brand:#0e5c43;--a:#c2410c;--b:#1d5fbf;--c:#0f7a52;--d:#8b3fb0;--hol:#c0262d;--holbg:#fdecec}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1713;--card:#16231d;--ink:#e6f0ea;--muted:#9ab0a5;--line:#2a3b33;--brand:#4cc79a;--a:#fb923c;--b:#6ea8ff;--c:#45c98f;--d:#cf8cf0;--hol:#ff7b7f;--holbg:#3a1d20}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1713;--card:#16231d;--ink:#e6f0ea;--muted:#9ab0a5;--line:#2a3b33;--brand:#4cc79a;--a:#fb923c;--b:#6ea8ff;--c:#45c98f;--d:#cf8cf0;--hol:#ff7b7f;--holbg:#3a1d20}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:16px}
+main{max-width:1000px;margin:auto}
+h1{margin:0;font-size:1.5rem;color:var(--brand)}
+p{margin:2px 0 0;color:var(--muted)}
+button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;cursor:pointer;padding:6px 10px}
+button:focus-visible{outline:3px solid var(--brand);outline-offset:1px}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+.bar button[aria-pressed="true"]{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--k)}
+#filters button[aria-pressed="false"]{opacity:.45}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0}
+h2{margin:0;font-size:1.3rem}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{text-align:center;font-size:.8rem;color:var(--muted);font-weight:600}
+.day{min-height:92px;padding:4px;text-align:left;display:flex;flex-direction:column;gap:3px;align-items:stretch}
+.day.hol{background:var(--holbg)}.day.hol .n,.day.sun .n{color:var(--hol)}
+.day[aria-pressed="true"]{border:2px solid var(--brand)}
+.n{font-weight:700}
+.ev{font-size:.72rem;line-height:1.25;border-left:4px solid var(--k);padding-left:4px;overflow:hidden}
+#detail{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+#detail h3{margin:0 0 8px;font-size:1.05rem}
+.item{border-left:5px solid var(--k);padding:2px 10px;margin:8px 0}
+.warn{color:var(--hol);font-weight:600}
+@media(max-width:620px){body{padding:16px 16px}.grid{gap:2px}.day{min-height:56px;padding:3px}.ev{font-size:0;border:0;height:6px;border-radius:3px;background:var(--k);padding:0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Kalender Kegiatan P3H UAG 2027</h1>
+<p>Ketuk tanggal untuk melihat rincian. Semua jam dalam WIB.</p>
+<div class="bar" id="months"></div>
+<div class="bar" id="filters"></div>
+<div class="head"><button id="prev" aria-label="Bulan sebelumnya">‹ Sebelumnya</button><h2 id="title"></h2><button id="next" aria-label="Bulan berikutnya">Berikutnya ›</button></div>
+<div class="grid" id="grid"></div>
+<div id="detail" aria-live="polite"></div>
+</main>
+<script>
+const M=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const H=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+const K={a:['Opening Calon P3H','Webinar Opening Pelatihan Calon P3H Baru','20.00 - selesai','Online','--a'],
+b:['Coaching Online','Coaching Clinic Online Nasional','20.00 - 21.30','Online','--b'],
+c:['Webinar Pembinaan','Webinar Pembinaan','20.00 - selesai','Online','--c'],
+d:['Coaching Offline','Coaching Clinic Offline Jabodetabek','09.00 - 11.00','Offline Jabodetabek','--d']};
+const L={};
+'1-1:Tahun Baru Masehi|1-5:Isra Mikraj|2-6:Tahun Baru Imlek|3-8:Nyepi|3-10:Idul Fitri|3-11:Idul Fitri|3-26:Wafat Yesus Kristus|3-28:Paskah|5-1:Hari Buruh|5-6:Kenaikan Yesus Kristus|5-17:Idul Adha|5-20:Waisak|6-1:Hari Lahir Pancasila|6-6:Tahun Baru Islam|8-15:Maulid Nabi|8-17:HUT RI|12-25:Natal|12-26:Isra Mikraj'.split('|').forEach(s=>{const[k,v]=s.split(':');L[k]='Libur nasional: '+v});
+'2-5:Imlek|3-9:Idul Fitri|3-12:Idul Fitri|3-15:Idul Fitri|3-25:Wafat Yesus Kristus|5-18:Idul Adha|5-19:Waisak|12-24:Natal'.split('|').forEach(s=>{const[k,v]=s.split(':');L[k]='Cuti bersama: '+v});
+function events(m,d){const w=new Date(2027,m,d).getDay(),r=[];if(w===1)r.push('a');if(w===3)r.push('b');if(w===5)r.push('c');if(w===6&&d>=22&&d<=28)r.push('d');return r.filter(k=>on[k])}
+const on={a:1,b:1,c:1,d:1};
+const now=new Date();let month=now.getFullYear()===2027?now.getMonth():0,sel=now.getFullYear()===2027?now.getDate():1;
+const $=i=>document.getElementById(i);
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function go(m){month=(m+12)%12;sel=1;draw()}
+M.forEach((n,i)=>{const b=el('button','',n.slice(0,3));b.onclick=()=>go(i);$('months').append(b)});
+Object.entries(K).forEach(([k,v])=>{const b=el('button'),s=el('span','dot');s.style.setProperty('--k',`var(${v[4]})`);b.append(s,v[0]);b.setAttribute('aria-pressed','true');b.onclick=()=>{on[k]=on[k]?0:1;b.setAttribute('aria-pressed',!!on[k]);draw()};$('filters').append(b)});
+$('prev').onclick=()=>go(month-1);$('next').onclick=()=>go(month+1);
+function draw(){
+[...$('months').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===month));
+$('title').textContent=M[month]+' 2027';
+const g=$('grid');g.textContent='';
+['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach(x=>g.append(el('div','dow',x)));
+for(let i=(new Date(2027,month,1).getDay()+6)%7;i>0;i--)g.append(el('div'));
+for(let d=1,n=new Date(2027,month+1,0).getDate();d<=n;d++){
+const hol=L[`${month+1}-${d}`],w=new Date(2027,month,d).getDay(),b=el('button','day'+(hol?' hol':'')+(w===0?' sun':'')),ev=events(month,d);
+b.append(el('span','n',d));
+ev.forEach(k=>{const s=el('span','ev',K[k][0]);s.style.setProperty('--k',`var(${K[k][4]})`);b.append(s)});
+b.setAttribute('aria-pressed',d===sel);
+b.setAttribute('aria-label',`${d} ${M[month]}, ${ev.length?ev.map(k=>K[k][1]).join(', '):'tidak ada kegiatan'}${hol?', '+hol:''}`);
+b.onclick=()=>{sel=d;draw();$('grid').querySelectorAll('button')[d-1].focus()};
+g.append(b)}
+const x=$('detail');x.textContent='';
+const hol=L[`${month+1}-${sel}`],ev=events(month,sel);
+x.append(el('h3','',`${H[new Date(2027,month,sel).getDay()]}, ${sel} ${M[month]} 2027`));
+if(hol)x.append(el('div','warn',hol+(ev.length?' (jadwal perlu dikonfirmasi)':'')));
+ev.forEach(k=>{const v=K[k],i=el('div','item');i.style.setProperty('--k',`var(${v[4]})`);i.append(el('strong','',v[1]),el('div','',`${v[2]} WIB · ${v[3]}`));x.append(i)});
+if(!ev.length)x.append(el('p','','Tidak ada kegiatan pada tanggal ini.'))}
+draw();
+</script>
+</body>
+</html>
